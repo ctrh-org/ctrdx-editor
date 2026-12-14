@@ -111,9 +111,9 @@ namespace CtrDxEditor.Rendering
             float a = (float)Math.Clamp(alpha, 0.0, 1.0);
             return
             [
-                0, 0, 0, 0, color.Red / 255f,
-                0, 0, 0, 0, color.Green / 255f,
-                0, 0, 0, 0, color.Blue / 255f,
+                0, 0, 0, 0, color.Red,
+                0, 0, 0, 0, color.Green,
+                0, 0, 0, 0, color.Blue,
                 0, 0, 0, a, 0,
             ];
         }
