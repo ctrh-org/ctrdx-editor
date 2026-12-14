@@ -69,9 +69,9 @@ namespace CtrDxEditor.Tests
         {
             float[] matrix = InvokeInkMatrix(new SKColor(255, 255, 255), 1.0);
 
-            Assert.Equal(255, matrix[4]);
-            Assert.Equal(255, matrix[9]);
-            Assert.Equal(255, matrix[14]);
+            Assert.Equal(1f, matrix[4]);
+            Assert.Equal(1f, matrix[9]);
+            Assert.Equal(1f, matrix[14]);
             Assert.Equal(1f, matrix[18]);
         }
 
