@@ -94,9 +94,9 @@ namespace CtrDxEditor.Tests
                 }
             }
 
-            Assert.Equal(0x8B, matrix[4]);
-            Assert.Equal(0x45, matrix[9]);
-            Assert.Equal(0x13, matrix[14]);
+            Assert.Equal(0x8B / 255f, matrix[4]);
+            Assert.Equal(0x45 / 255f, matrix[9]);
+            Assert.Equal(0x13 / 255f, matrix[14]);
         }
 
         /// <summary>
