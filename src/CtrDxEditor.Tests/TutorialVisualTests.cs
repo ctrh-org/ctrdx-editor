@@ -116,6 +116,35 @@ namespace CtrDxEditor.Tests
             Assert.Equal(0f, matrix[19]);
         }
 
+        /// <summary>
+        /// Draws black art through the ink matrix and reads the pixel back, so Skia itself confirms the
+        /// offsets are on the scale it expects (0-1, not 0-255). Checking the matrix numbers alone cannot
+        /// catch a wrong scale, and neither can a color made only of 00 and FF channels, because
+        /// oversized offsets clamp to FF.
+        /// </summary>
+        [Theory]
+        [InlineData("#8B4513")]
+        [InlineData("#3366CC")]
+        [InlineData("#010101")]
+        [InlineData("#FFFFFF")]
+        public void InkMatrixPaintsBlackArtInTheAuthoredColor(string hex)
+        {
+            SKColor ink = SKColor.Parse(hex);
+            SKImageInfo info = new(1, 1, SKColorType.Bgra8888, SKAlphaType.Premul);
+            using SKBitmap art = new(info);
+            art.Erase(SKColors.Black);
+            using SKBitmap target = new(info);
+            target.Erase(SKColors.Transparent);
+            using SKCanvas canvas = new(target);
+            using SKColorFilter filter = SKColorFilter.CreateColorMatrix(InvokeInkMatrix(ink, 1.0));
+            using SKPaint paint = new() { ColorFilter = filter };
+
+            canvas.DrawBitmap(art, 0, 0, paint);
+            canvas.Flush();
+
+            Assert.Equal(ink, target.GetPixel(0, 0));
+        }
+
         private static float[] InvokeInkMatrix(SKColor color, double alpha)
         {
             Type operation = typeof(VisualDescriptorMap).Assembly.GetType(
