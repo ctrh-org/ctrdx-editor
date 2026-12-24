@@ -69,9 +69,9 @@ namespace CtrDxEditor.Tests
         {
             float[] matrix = InvokeInkMatrix(new SKColor(255, 255, 255), 1.0);
 
-            Assert.Equal(255, matrix[4]);
-            Assert.Equal(255, matrix[9]);
-            Assert.Equal(255, matrix[14]);
+            Assert.Equal(1f, matrix[4]);
+            Assert.Equal(1f, matrix[9]);
+            Assert.Equal(1f, matrix[14]);
             Assert.Equal(1f, matrix[18]);
         }
 
@@ -94,9 +94,9 @@ namespace CtrDxEditor.Tests
                 }
             }
 
-            Assert.Equal(0x8B, matrix[4]);
-            Assert.Equal(0x45, matrix[9]);
-            Assert.Equal(0x13, matrix[14]);
+            Assert.Equal(0x8B / 255f, matrix[4]);
+            Assert.Equal(0x45 / 255f, matrix[9]);
+            Assert.Equal(0x13 / 255f, matrix[14]);
         }
 
         /// <summary>
@@ -114,6 +114,35 @@ namespace CtrDxEditor.Tests
 
             Assert.InRange(matrix[18], 0f, 1f);
             Assert.Equal(0f, matrix[19]);
+        }
+
+        /// <summary>
+        /// Draws black art through the ink matrix and reads the pixel back, so Skia itself confirms the
+        /// offsets are on the scale it expects (0-1, not 0-255). Checking the matrix numbers alone cannot
+        /// catch a wrong scale, and neither can a color made only of 00 and FF channels, because
+        /// oversized offsets clamp to FF.
+        /// </summary>
+        [Theory]
+        [InlineData("#8B4513")]
+        [InlineData("#3366CC")]
+        [InlineData("#010101")]
+        [InlineData("#FFFFFF")]
+        public void InkMatrixPaintsBlackArtInTheAuthoredColor(string hex)
+        {
+            SKColor ink = SKColor.Parse(hex);
+            SKImageInfo info = new(1, 1, SKColorType.Bgra8888, SKAlphaType.Premul);
+            using SKBitmap art = new(info);
+            art.Erase(SKColors.Black);
+            using SKBitmap target = new(info);
+            target.Erase(SKColors.Transparent);
+            using SKCanvas canvas = new(target);
+            using SKColorFilter filter = SKColorFilter.CreateColorMatrix(InvokeInkMatrix(ink, 1.0));
+            using SKPaint paint = new() { ColorFilter = filter };
+
+            canvas.DrawBitmap(art, 0, 0, paint);
+            canvas.Flush();
+
+            Assert.Equal(ink, target.GetPixel(0, 0));
         }
 
         private static float[] InvokeInkMatrix(SKColor color, double alpha)
